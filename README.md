@@ -58,7 +58,7 @@ npm run dev
 
 ## Vercel
 
-`vercel.json` builds the Vite frontend and `server.py` exposes the FastAPI endpoints and client-side routes in one Vercel project. For real bookings, configure `DATABASE_URL` to a managed PostgreSQL database, apply `backend/migrations` once, and create the master account against that database. The local SQLite database and uploaded files are not persistent Vercel storage. File uploads and WhatsApp queue delivery need persistent object storage and a scheduled worker before those production features are enabled.
+`vercel.json` builds the Vite frontend and `server.py` exposes the FastAPI endpoints and client-side routes in one Vercel project. Set a unique `JWT_SECRET` and the master `ADMIN_USERNAME` / `ADMIN_PASSWORD` in Vercel Environment Variables. If no user exists, the app creates the configured master account on startup. For real bookings, configure `DATABASE_URL` to a managed PostgreSQL database; Vercel's `/tmp` fallback and uploaded files are temporary and not persistent. File uploads and WhatsApp queue delivery need persistent object storage and a scheduled worker before those production features are enabled.
 
 ## WhatsApp Cloud API
 

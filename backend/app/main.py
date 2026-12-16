@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import Base, SessionLocal, engine, get_db
 from app.core.security import (clear_session, get_session_user,
-    hash_token, require_csrf, set_session, verify_password)
+    hash_password, hash_token, require_csrf, set_session, verify_password)
 from app.models import (AdminUser, Appointment, AppointmentStatus, Break,
     BusinessHour, Client, NotificationOutbox, PortfolioItem, Review,
     ScheduleException, Service)
@@ -31,6 +31,14 @@ async def lifespan(_: FastAPI):
     # use /tmp so the app can still start and serve the public site.
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
+        if settings.admin_username and settings.admin_password:
+            master = db.scalar(select(AdminUser).where(AdminUser.username == settings.admin_username))
+            if master is None:
+                db.add(AdminUser(
+                    username=settings.admin_username,
+                    password_hash=hash_password(settings.admin_password),
+                ))
+                db.commit()
         if db.scalar(select(Service.id).limit(1)) is None:
             for name, price, description in [
                 ("Мужская стрижка", 500, "Аккуратная стрижка с учётом ваших пожеланий."),
