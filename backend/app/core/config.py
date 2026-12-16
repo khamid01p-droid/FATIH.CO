@@ -1,4 +1,5 @@
 from functools import lru_cache
+import os
 from pathlib import Path
 
 from pydantic import Field, field_validator
@@ -8,7 +9,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    database_url: str = "sqlite:///./fatih.db"
+    database_url: str = Field(
+        default_factory=lambda: os.getenv("DATABASE_URL") or (
+            "sqlite:////tmp/fatih.db" if os.getenv("VERCEL") else "sqlite:///./fatih.db"
+        )
+    )
     jwt_secret: str = Field(default="development-only-change-before-deploy", min_length=32)
     admin_username: str = ""
     admin_password: str = ""
@@ -18,7 +23,11 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     cors_origins: str = "http://localhost:5173"
     public_base_url: str = "http://localhost:5173"
-    upload_dir: Path = Path("./uploads")
+    upload_dir: Path = Field(
+        default_factory=lambda: Path(os.getenv("UPLOAD_DIR") or (
+            "/tmp/fatih-uploads" if os.getenv("VERCEL") else "./uploads"
+        ))
+    )
     upload_max_bytes: int = 6 * 1024 * 1024
     whatsapp_token: str = ""
     whatsapp_phone_number_id: str = ""

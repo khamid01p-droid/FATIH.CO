@@ -14,7 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.database import SessionLocal, get_db
+from app.core.database import Base, SessionLocal, engine, get_db
 from app.core.security import (clear_session, get_session_user,
     hash_token, require_csrf, set_session, verify_password)
 from app.models import (AdminUser, Appointment, AppointmentStatus, Break,
@@ -27,6 +27,9 @@ from app.services import (appointment_json, enqueue, get_slots,
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    # Vercel instances are ephemeral. When no managed DATABASE_URL is set,
+    # use /tmp so the app can still start and serve the public site.
+    Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         if db.scalar(select(Service.id).limit(1)) is None:
             for name, price, description in [
